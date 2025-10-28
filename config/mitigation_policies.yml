@@ -1,0 +1,11 @@
+default_policy: semi_auto
+policies:
+  monitor-only:
+    auto_actions: []
+    require_confidence: 0.99
+  semi_auto:
+    auto_actions: ["quarantine_file", "suspend_process"]
+    require_confidence: 0.8
+  auto:
+    auto_actions: ["quarantine_file", "kill_process", "remove_persistence"]
+    require_confidence: 0.95

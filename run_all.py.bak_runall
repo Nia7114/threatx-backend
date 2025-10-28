@@ -1,0 +1,48 @@
+
+"""
+Run both the existing run_integrated_system.py (if present) and the Flask frontend.
+
+Usage: python run_all.py
+This will attempt to call a 'main()' function in run_integrated_system.py if available.
+"""
+import threading, time, os, sys, importlib, traceback
+
+# Start the existing runner in a thread
+def start_runner():
+    try:
+        # Try importing run_integrated_system as module
+        if os.path.exists("run_integrated_system.py"):
+            import run_integrated_system as ris
+        elif os.path.exists(os.path.join("threat-main", "run_integrated_system.py")):
+            sys.path.append("threat-main")
+            import run_integrated_system as ris
+        else:
+            print("[run_all] No run_integrated_system.py found; skipping runner start")
+            return
+        # Call main() if exists
+        if hasattr(ris, "main"):
+            print("[run_all] Calling run_integrated_system.main() in background thread")
+            ris.main()
+        else:
+            # Try to execute module-level runner if defined (e.g., if file uses if __name__ == '__main__')
+            print("[run_all] run_integrated_system has no main(); not calling it automatically. You can run it separately.")
+    except Exception as e:
+        print("[run_all] Exception while starting runner:", e)
+        traceback.print_exc()
+
+def start_frontend():
+    try:
+        from frontend.app import app
+        print("[run_all] Starting Flask frontend on http://0.0.0.0:8080")
+        app.run(host="0.0.0.0", port=8080, debug=False)
+    except Exception as e:
+        print("[run_all] Exception while starting frontend:", e)
+        traceback.print_exc()
+
+if __name__ == "__main__":
+    # Start runner thread
+    t = threading.Thread(target=start_runner, daemon=True)
+    t.start()
+    # Delay a bit and then start frontend (so backend has time to spin up)
+    time.sleep(1.5)
+    start_frontend()

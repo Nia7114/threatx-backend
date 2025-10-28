@@ -1,0 +1,8 @@
+process_names:
+  - explorer.exe
+  - system
+  - init
+path_prefixes:
+  - /usr
+  - C:\Windows
+  - C:\Program Files
